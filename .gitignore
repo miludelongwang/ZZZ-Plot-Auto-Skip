@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 *.pyo
+
+# PyInstaller 打包输出
 build/
 dist/
 *.spec
@@ -10,12 +12,14 @@ dist/
 venv/
 .env
 
-# IDE 配置
+# IDE 和编辑器临时文件
 .vscode/
 .idea/
+tempCodeRunnerFile.py
 
 # 系统文件
 .DS_Store
 Thumbs.db
 
+# 测试图片文件夹（如果不需要上传）
 测试图片/
