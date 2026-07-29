@@ -445,7 +445,7 @@ def skip_loop(stop_event, log_queue):
 
             extra_click_x = max(50, min(1100 + off_x, 1900))
             extra_click_y = max(50, min(900 + off_y, 1060))
-            pyautogui.click(extra_click_x, extra_click_y)
+            win32_click(extra_click_x, extra_click_y)
 #            log_queue.put("跳过按钮后额外点击")
         
         # 3. 独立确认按钮
@@ -550,7 +550,7 @@ def skip_loop(stop_event, log_queue):
                 dialog_detected_region = "dialog_2"
         
         if dialog_detected_region:
-            # 连点5次固定位置
+            # 连点10次固定位置
             click_x, click_y = dialog_click
             if log_queue:
                 log_queue.put("普通对话")
@@ -558,10 +558,10 @@ def skip_loop(stop_event, log_queue):
                 if stop_event.is_set():
                     break
                 try:
-                    pyautogui.click(click_x, click_y)
-                except pyautogui.FailSafeException:
+                    win32_click(click_x, click_y)          # ★ 替换
+                except Exception as e:
                     if log_queue:
-                        log_queue.put("⚠ 对话连点: failSafe触发")
+                        log_queue.put(f"⚠ 对话连点失败: {e}")
                     break
                 # 每次点击间隔 0.01 秒
                 if stop_event.wait(0.01):
@@ -588,10 +588,10 @@ def skip_loop(stop_event, log_queue):
                         continue
                     
                     try:
-                        pyautogui.click(click_x, click_y)
-                    except pyautogui.FailSafeException:
+                        win32_click(click_x, click_y)      # ★ 替换
+                    except Exception as e:
                         if log_queue:
-                            log_queue.put("⚠ 私信点击: failSafe触发")
+                            log_queue.put(f"⚠ 私信点击失败: {e}")
                     
                     stop_event.wait(MESSAGE_POST_CLICK_SLEEP)
                     continue
