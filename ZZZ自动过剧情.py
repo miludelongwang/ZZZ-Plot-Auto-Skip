@@ -6,6 +6,7 @@ F 开始/继续运行  W 暂停运行（可通过+键启用/关闭）
 cd C:/Users/Lenovo/Desktop/脚本/ZZZ自动过剧情
 >> pyinstaller ZZZSKIP.spec脚本
 """
+import ctypes
 import time
 import threading
 import os
@@ -273,6 +274,16 @@ def detect_template(screenshot, template, region, threshold):
         return (center_x, center_y, max_val)
     return None
 
+def win32_click(x, y):
+    """使用 Windows API 模拟鼠标左键点击（绕过部分游戏拦截）"""
+    # 移动鼠标到目标位置（可选，一般已经在目标位置）
+    ctypes.windll.user32.SetCursorPos(x, y)
+    # 按下左键
+    ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)   # MOUSEEVENTF_LEFTDOWN
+    time.sleep(0.05)  # 短暂保持按下（部分游戏需要）
+    # 释放左键
+    ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)   # MOUSEEVENTF_LEFTUP
+
 def match_and_click(screenshot, template, region, threshold=MATCH_THRESHOLD,
                     click_delay=0.0, click_after_delay=0.1,
                     button_name="", stop_event=None, log_queue=None,
@@ -302,11 +313,12 @@ def match_and_click(screenshot, template, region, threshold=MATCH_THRESHOLD,
     if click_delay > 0 and stop_event and stop_event.wait(click_delay):
         return False
 
+    # ===== 关键修改：改用 win32_click 替代 pyautogui.click =====
     try:
-        pyautogui.click(click_x, click_y)
-    except pyautogui.FailSafeException:
+        win32_click(click_x, click_y)   # 新点击方法
+    except Exception as e:
         if log_queue:
-            log_queue.put(f"⚠ {button_name}: failSafe触发")
+            log_queue.put(f"⚠ {button_name}: win32_click 失败 - {e}")
         return False
 
     if click_after_delay > 0 and stop_event and stop_event.wait(click_after_delay):
