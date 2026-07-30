@@ -276,13 +276,13 @@ def detect_template(screenshot, template, region, threshold):
 
 def win32_click(x, y):
     """使用 Windows API 模拟鼠标左键点击（绕过部分游戏拦截）"""
-    # 移动鼠标到目标位置（可选，一般已经在目标位置）
+    # 强制转换为 int，解决 numpy.int64 / float 等类型不被 ctypes 接受的问题
+    x = int(x)
+    y = int(y)
     ctypes.windll.user32.SetCursorPos(x, y)
-    # 按下左键
-    ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)   # MOUSEEVENTF_LEFTDOWN
-    time.sleep(0.05)  # 短暂保持按下（部分游戏需要）
-    # 释放左键
-    ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)   # MOUSEEVENTF_LEFTUP
+    ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)   # 按下
+    time.sleep(0.05)
+    ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)   # 释放
 
 def match_and_click(screenshot, template, region, threshold=MATCH_THRESHOLD,
                     click_delay=0.0, click_after_delay=0.1,
@@ -509,11 +509,8 @@ def skip_loop(stop_event, log_queue):
                             log(f"特殊选项 (置信度:{active_max_val:.2f})")
                             
                             try:
-                                pyautogui.click(active_cx, active_cy)
+                                win32_click(active_cx, active_cy)   # ★ 替换
                                 active_found = True
-                            except pyautogui.FailSafeException:
-                                log("⚠ 活动选项点击: failSafe触发")
-                                active_found = False
                             except Exception as e:
                                 log(f"⚠ 活动选项点击失败: {e}")
                                 active_found = False
@@ -522,7 +519,6 @@ def skip_loop(stop_event, log_queue):
                     
                     # 如果没有活动选项，点击Y坐标最大的选项（最下面那个）
                     if not active_found:
-                        
                         if option_centers:
                             bottom_option = min(option_centers, key=lambda opt: opt[1])
                             bx, by, bconf = bottom_option
@@ -531,13 +527,11 @@ def skip_loop(stop_event, log_queue):
                             log(f"最后选项 (置信度:{bconf:.2f})")
                             
                             try:
-                                pyautogui.click(bx_abs, by_abs)
-                            except pyautogui.FailSafeException:
-                                log("⚠ 最上方选项点击: failSafe触发")
+                                win32_click(bx_abs, by_abs)        # ★ 替换
                             except Exception as e:
                                 log(f"⚠ 最上方选项点击失败: {e}")
                             stop_event.wait(0.2)
-                    continue        
+                    continue       
         
         # 6. 普通对话点击
         dialog_clicked = False
