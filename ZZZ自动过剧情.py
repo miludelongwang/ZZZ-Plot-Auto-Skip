@@ -89,6 +89,14 @@ MESSAGE_THRESHOLD = 0.9
 MESSAGE_CLICK_OFFSET = (75, 75)  # 点击坐标偏移
 MESSAGE_CLICK_DELAY = 0.3
 MESSAGE_POST_CLICK_SLEEP = 1.0
+
+#开始邀约同行
+Start_inviting_REGION = (1052, 734, 170, 65)
+Start_inviting_TEMPLATE = "start_inviting.png"
+Start_inviting_THRESHOLD = 0.9
+Start_inviting_CLICK_DELAY = 0.3
+Start_inviting_POST_CLICK_SLEEP = 1.0
+
 # 关闭信息按钮
 CLOSE_INFO_REGION = (1471, 153, 89, 64)
 CLOSE_INFO_TEMPLATE = "close_info.png"
@@ -358,11 +366,15 @@ def skip_loop(stop_event, log_queue):
     choose_templ = load_template(CHOOSE_TEMPLATE)
     activity_templs = []
     message_templ = load_template(MESSAGE_TEMPLATE)
+    start_inviting_templ = load_template(Start_inviting_TEMPLATE)
     close_info_templ = load_template(CLOSE_INFO_TEMPLATE)
     
     goto_templ = load_template(GOTO_TEMPLATE)
     if goto_templ is None:
         log(f"⚠ 未找到 assets/{GOTO_TEMPLATE}")
+    
+    if start_inviting_templ is None:
+        log(f"⚠ 未找到 assets/{Start_inviting_TEMPLATE}")
     
     if close_info_templ is None:
         log(f"⚠ 未找到 assets/{CLOSE_INFO_TEMPLATE}")
@@ -404,6 +416,8 @@ def skip_loop(stop_event, log_queue):
                  CHOOSE_REGION[2], CHOOSE_REGION[3])
     message_region = (MESSAGE_REGION[0] + off_x, MESSAGE_REGION[1] + off_y,
                       MESSAGE_REGION[2], MESSAGE_REGION[3])
+    start_inviting_region = (Start_inviting_REGION[0] + off_x, Start_inviting_REGION[1] + off_y,
+                            Start_inviting_REGION[2], Start_inviting_REGION[3])
     close_info_region = (CLOSE_INFO_REGION[0] + off_x, CLOSE_INFO_REGION[1] + off_y,
                          CLOSE_INFO_REGION[2], CLOSE_INFO_REGION[3])
     goto_region = (GOTO_REGION[0] + off_x, GOTO_REGION[1] + off_y,
@@ -590,14 +604,23 @@ def skip_loop(stop_event, log_queue):
                     stop_event.wait(MESSAGE_POST_CLICK_SLEEP)
                     continue
         
+        # 7. 开始邀约同行
+        if start_inviting_templ is not None:
+            if match_and_click(frame, start_inviting_templ, start_inviting_region,
+                               threshold=Start_inviting_THRESHOLD,
+                               click_delay=Start_inviting_CLICK_DELAY,
+                               click_after_delay=Start_inviting_POST_CLICK_SLEEP,
+                               button_name="开始邀约同行", stop_event=stop_event, log_queue=log_queue):
+                continue
+        
         # 5. 关闭信息按钮
-        if close_info_templ is not None:
+        """ if close_info_templ is not None:
             if match_and_click(frame, close_info_templ, close_info_region,
                                threshold=CLOSE_INFO_THRESHOLD,
                                click_delay=CLOSE_INFO_CLICK_DELAY,
                                click_after_delay=CLOSE_INFO_POST_CLICK_SLEEP,
                                button_name="关闭信息", stop_event=stop_event, log_queue=log_queue):
-                continue
+                continue """
         
         # 6. 最高优先：GOTO 按钮（出现时立即点击，跳过其他检测）
         if goto_templ is not None:
